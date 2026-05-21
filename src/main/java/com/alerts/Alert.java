@@ -2,9 +2,9 @@ package com.alerts;
 
 // Represents an alert
 public class Alert {
-    private String patientId;
-    private String condition;
-    private long timestamp;
+    private final String patientId;
+    private final String condition;
+    private final long timestamp;
 
     public Alert(String patientId, String condition, long timestamp) {
         this.patientId = patientId;
@@ -23,4 +23,13 @@ public class Alert {
     public long getTimestamp() {
         return timestamp;
     }
+
+    @Override
+    public String toString() {
+    return "Alert{" +
+        "patientId='" + patientId + "'" +
+        ", condition='" + condition + "'" +
+        ", timestamp=" + timestamp +
+        "}";
+}
 }

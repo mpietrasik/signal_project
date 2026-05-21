@@ -10,8 +10,8 @@ import java.util.List;
  * of medical records based on specified criteria.
  */
 public class Patient {
-    private int patientId;
-    private List<PatientRecord> patientRecords;
+    private final int patientId;
+    private final List<PatientRecord> patientRecords;
 
     /**
      * Constructs a new Patient with a specified ID.
@@ -23,6 +23,10 @@ public class Patient {
         this.patientId = patientId;
         this.patientRecords = new ArrayList<>();
     }
+
+    public int getPatientId() {
+    return patientId;
+}
 
     /**
      * Adds a new record to this patient's list of medical records.
@@ -52,6 +56,13 @@ public class Patient {
      *         range
      */
     public List<PatientRecord> getRecords(long startTime, long endTime) {
-        // TODO Implement and test this method
+    List<PatientRecord> filtered = new ArrayList<>();
+    for (PatientRecord record : patientRecords) {
+        if (record.getTimestamp() >= startTime && 
+            record.getTimestamp() <= endTime) {
+            filtered.add(record);
+        }
     }
+    return filtered;
+}
 }

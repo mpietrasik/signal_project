@@ -4,37 +4,79 @@ import java.util.Random;
 
 import com.cardio_generator.outputs.OutputStrategy;
 
+/**
+ * Generates alert data for patients in the simulation.
+ * 
+ * Alerts can be either "triggered" or "resolved" based on probability.
+ * Each patient has an internal alert state that determines whether
+ * an alert is currently active.
+ */
 public class AlertGenerator implements PatientDataGenerator {
 
-    public static final Random randomGenerator = new Random();
-    private boolean[] AlertStates; // false = resolved, true = pressed
+    /** Random number generator used for simulation */
+    public static final Random RANDOM_GENERATOR = new Random();
 
+    /** Stores alert state for each patient (true = active, false = resolved) */
+    private final boolean[] alertStates;
+
+    /**
+     * Constructs an AlertGenerator and initializes alert states.
+     *
+     * @param patientCount the number of patients
+     */
     public AlertGenerator(int patientCount) {
-        AlertStates = new boolean[patientCount + 1];
+        alertStates = new boolean[patientCount + 1];
     }
 
+    /**
+     * Generates alert data for a specific patient.
+     * 
+     * If an alert is active, there is a high probability it will be resolved.
+     * If no alert is active, there is a small probability a new alert will be triggered.
+     *
+     * @param patientId the ID of the patient
+     * @param outputStrategy the strategy used to output the generated alert data
+     */
     @Override
+    @SuppressWarnings("CallToPrintStackTrace")
     public void generate(int patientId, OutputStrategy outputStrategy) {
         try {
-            if (AlertStates[patientId]) {
-                if (randomGenerator.nextDouble() < 0.9) { // 90% chance to resolve
-                    AlertStates[patientId] = false;
-                    // Output the alert
-                    outputStrategy.output(patientId, System.currentTimeMillis(), "Alert", "resolved");
+            if (alertStates[patientId]) {
+
+                if (RANDOM_GENERATOR.nextDouble() < 0.9) { // 90% chance to resolve
+                    alertStates[patientId] = false;
+
+                    outputStrategy.output(
+                            patientId,
+                            System.currentTimeMillis(),
+                            "Alert",
+                            "resolved"
+                    );
                 }
+
             } else {
-                double Lambda = 0.1; // Average rate (alerts per period), adjust based on desired frequency
-                double p = -Math.expm1(-Lambda); // Probability of at least one alert in the period
-                boolean alertTriggered = randomGenerator.nextDouble() < p;
+
+                double lambda = 0.1; // Average rate
+                double p = -Math.expm1(-lambda);
+
+                boolean alertTriggered = RANDOM_GENERATOR.nextDouble() < p;
 
                 if (alertTriggered) {
-                    AlertStates[patientId] = true;
-                    // Output the alert
-                    outputStrategy.output(patientId, System.currentTimeMillis(), "Alert", "triggered");
+                    alertStates[patientId] = true;
+
+                    outputStrategy.output(
+                            patientId,
+                            System.currentTimeMillis(),
+                            "Alert",
+                            "triggered"
+                    );
                 }
             }
+
         } catch (Exception e) {
-            System.err.println("An error occurred while generating alert data for patient " + patientId);
+            System.err.println(
+                    "An error occurred while generating alert data for patient " + patientId
+            );
             e.printStackTrace();
         }
     }
